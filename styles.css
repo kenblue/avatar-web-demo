@@ -27,3 +27,24 @@ body { min-height: 100dvh; }
   outline: none;
   touch-action: none;
 }
+
+.loading-progress {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  color: #222833;
+  font-family: "Orbitron", sans-serif;
+  font-size: clamp(24px, 6vw, 38px);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.08em;
+  pointer-events: none;
+  opacity: 1;
+  transition: opacity 450ms ease;
+}
+
+.loading-progress.is-hidden {
+  opacity: 0;
+}

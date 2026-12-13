@@ -4,6 +4,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 
 const host = document.querySelector("#scene");
+const progressValue = document.querySelector("#progress-value");
+const progressOverlay = document.querySelector("#loading-progress");
 const scene = new THREE.Scene();
 scene.background = new THREE.Color("#ffffff");
 
@@ -59,6 +61,7 @@ controls.touches = {
 };
 
 let modelHeight = 2;
+let introAnimation = null;
 
 function resize() {
   const width = Math.max(host.clientWidth, 1);
@@ -85,8 +88,12 @@ function fitModel(object) {
   controls.minDistance = modelHeight * 0.48;
   controls.maxDistance = modelHeight * 5.5;
   controls.maxPolarAngle = Math.PI * 0.93;
-  controls.update();
-  controls.saveState();
+  const endPosition = camera.position.clone();
+  const direction = endPosition.clone().sub(controls.target);
+  const startPosition = controls.target.clone().add(direction.multiplyScalar(7));
+  camera.position.copy(startPosition);
+  controls.enabled = false;
+  introAnimation = { start: performance.now(), startPosition, endPosition };
 }
 
 const resizeObserver = new ResizeObserver(resize);
@@ -105,13 +112,33 @@ new GLTFLoader().load(
     });
     scene.add(model);
     fitModel(model);
+    progressValue.textContent = "100%";
   },
-  undefined,
+  (event) => {
+    if (event.lengthComputable && event.total > 0) {
+      const percent = Math.min(99, Math.floor((event.loaded / event.total) * 100));
+      progressValue.textContent = `${percent}%`;
+    }
+  },
   (error) => console.error("Could not load avatarruning.glb", error),
 );
 
 function animate() {
   requestAnimationFrame(animate);
+  if (introAnimation) {
+    const progress = Math.min((performance.now() - introAnimation.start) / 2400, 1);
+    const eased = 1 - (1 - progress) ** 4;
+    camera.position.lerpVectors(introAnimation.startPosition, introAnimation.endPosition, eased);
+    if (progress >= 1) {
+      camera.position.copy(introAnimation.endPosition);
+      introAnimation = null;
+      controls.enabled = true;
+      controls.update();
+      controls.saveState();
+      progressOverlay.classList.add("is-hidden");
+      window.setTimeout(() => progressOverlay.remove(), 500);
+    }
+  }
   controls.update();
   renderer.render(scene, camera);
 }

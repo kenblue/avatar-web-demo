@@ -5,10 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
     <title></title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="./styles.css" />
   </head>
   <body>
     <main id="scene" class="scene" aria-label="可交互的 3D 模型"></main>
+    <div id="loading-progress" class="loading-progress" role="status" aria-live="polite" aria-label="模型载入进度">
+      <span id="progress-value">0%</span>
+    </div>
     <script type="importmap">
       {
         "imports": {
