@@ -92,8 +92,7 @@ function fitModel(object) {
   const direction = endPosition.clone().sub(controls.target);
   const startPosition = controls.target.clone().add(direction.multiplyScalar(7));
   camera.position.copy(startPosition);
-  controls.enabled = false;
-  introAnimation = { start: performance.now(), startPosition, endPosition };
+  return { startPosition, endPosition };
 }
 
 const resizeObserver = new ResizeObserver(resize);
@@ -110,9 +109,18 @@ new GLTFLoader().load(
         node.receiveShadow = true;
       }
     });
+    model.visible = false;
     scene.add(model);
-    fitModel(model);
+    const intro = fitModel(model);
     progressValue.textContent = "100%";
+    progressOverlay.classList.add("is-hidden");
+    progressOverlay.addEventListener("transitionend", (event) => {
+      if (event.propertyName !== "opacity") return;
+      progressOverlay.remove();
+      model.visible = true;
+      controls.enabled = false;
+      introAnimation = { ...intro, start: performance.now() };
+    }, { once: true });
   },
   (event) => {
     if (event.lengthComputable && event.total > 0) {
@@ -135,8 +143,6 @@ function animate() {
       controls.enabled = true;
       controls.update();
       controls.saveState();
-      progressOverlay.classList.add("is-hidden");
-      window.setTimeout(() => progressOverlay.remove(), 500);
     }
   }
   controls.update();
